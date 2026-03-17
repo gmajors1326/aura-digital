@@ -1,0 +1,30 @@
+services:
+  # 1. Backend Express Server
+  - type: web
+    name: aura-server
+    env: node
+    plan: free
+    rootDir: aura-saas/server
+    buildCommand: npm install
+    startCommand: node index.js
+    envVars:
+      - key: NODE_VERSION
+        value: 18.17.0
+      # You will need to add these secrets in the Render Dashboard under "Environment Groups"
+      # or as individual environment variables.
+
+  # 2. Frontend React Site (Vite)
+  - type: static
+    name: aura-client
+    env: static
+    rootDir: aura-saas/client
+    buildCommand: npm install && npm run build
+    publishPath: ./dist
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
